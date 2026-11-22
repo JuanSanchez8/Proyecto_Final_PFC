@@ -1,0 +1,25 @@
+# Compilacion sbt / Scala
+target/
+project/target/
+project/project/
+*.class
+*.log
+
+# Editores (VS Code + Metals, IntelliJ)
+.bsp/
+.metals/
+.bloop/
+.vscode/
+.idea/
+*.iml
+project/metals.sbt
+
+# Sistema operativo
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Empaquetado de la entrega (se arma al final, no va al repo)
+*.zip
+*.rar
+*.tgz
