@@ -1,10 +1,13 @@
+
 import common._
 import scala.collection.parallel.CollectionConverters._
 import Oraculo._
 import ArbolSufijos._
-
+import scala.annotation.tailrec
 
 package object ReconstCadenasPar {
+
+  // Lote A: Algoritmo ingenuo paralelo
   def reconstruirCadenaIngenuoPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = {
     def generarSufijos(k: Int): LazyList[Seq[Char]] = {
       if (k == 0) LazyList(Seq())
@@ -31,6 +34,7 @@ package object ReconstCadenasPar {
     buscar(Seq()).getOrElse(Seq())
   }
 
+  // Lote A: Algoritmo mejorado paralelo
   def reconstruirCadenaMejoradoPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = {
     @annotation.tailrec
     def iterar(k: Int, sc: Seq[Seq[Char]]): Seq[Char] = {
@@ -51,4 +55,52 @@ package object ReconstCadenasPar {
 
     iterar(1, Seq(Seq()))
   }
+
+  // Lote B: Algoritmo Turbo paralelo
+  def reconstruirCadenaTurboPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = {
+
+    def duplicarPar(prefijos: Seq[Seq[Char]], sc: Seq[Seq[Char]]): Seq[Seq[Char]] =
+      if (prefijos.length <= umbral || prefijos.length < 2)
+        for {
+          a <- prefijos
+          b <- sc
+          w = a ++ b
+          if o(w)
+        } yield w
+      else {
+        val (izq, der) = prefijos.splitAt(prefijos.length / 2)
+        val (r1, r2) = parallel(duplicarPar(izq, sc), duplicarPar(der, sc))
+        r1 ++ r2
+      }
+
+    def finalPar(sc: Seq[Seq[Char]], k: Int): Seq[Char] = {
+      val solape = 2 * k - n
+      val candidatos = for {
+        a <- sc
+        b <- sc
+        if a.drop(k - solape) == b.take(solape)
+      } yield a ++ b.drop(solape)
+
+      val encontrado =
+        if (candidatos.length <= umbral) candidatos.find(o)
+        else candidatos.par.find(o)
+
+      encontrado.getOrElse(Seq.empty)
+    }
+
+    @tailrec
+    def iterar(k: Int, sck: Seq[Seq[Char]]): Seq[Char] =
+      if (sck.isEmpty) Seq.empty
+      else if (k == n) sck.head
+      else if (2 * k <= n) iterar(2 * k, duplicarPar(sck, sck))
+      else finalPar(sck, k)
+
+    if (n <= 0) Seq.empty
+    else iterar(1, alfabeto.map(c => Seq(c)).filter(o))
+  }
+
+  // Firmas temporales del Lote C
+  def reconstruirCadenaTurboMejoradaPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = ???
+
+  def reconstruirCadenaTurboAceleradaPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = ???
 }
