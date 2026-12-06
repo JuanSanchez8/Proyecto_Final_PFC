@@ -64,7 +64,7 @@ package object ReconstCadenas {
     else iterar(1, alfabeto.map(c => Seq(c)).filter(o))
   }
 
-  // Firmas temporales del Lote C
+  // Implementar del Lote C
   def reconstruirCadenaTurboMejorada(n: Int, o: Oraculo): Seq[Char] = ???
 
   def reconstruirCadenaTurboAcelerada(n: Int, o: Oraculo): Seq[Char] = ???
