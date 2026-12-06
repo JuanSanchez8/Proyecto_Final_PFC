@@ -1,5 +1,5 @@
 
-import ArbolSufijos._
+//import ArbolSufijos._
 import Oraculo._
 import scala.annotation.tailrec
 

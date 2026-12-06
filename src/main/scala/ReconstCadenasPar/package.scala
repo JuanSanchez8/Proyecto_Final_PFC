@@ -2,7 +2,7 @@
 import common._
 import scala.collection.parallel.CollectionConverters._
 import Oraculo._
-import ArbolSufijos._
+//import ArbolSufijos._
 import scala.annotation.tailrec
 
 package object ReconstCadenasPar {
