@@ -5,7 +5,6 @@ import scala.annotation.tailrec
 
 package object ReconstCadenas {
 
-  // Lote A: Algoritmo ingenuo
   def reconstruirCadenaIngenuo(n: Int, o: Oraculo): Seq[Char] = {
     def generar(k: Int): LazyList[Seq[Char]] = {
       if (k == 0) LazyList(Seq())
@@ -17,7 +16,6 @@ package object ReconstCadenas {
     generar(n).find(o).getOrElse(Seq())
   }
 
-  // Lote A: Algoritmo mejorado
   def reconstruirCadenaMejorado(n: Int, o: Oraculo): Seq[Char] = {
     @annotation.tailrec
     def iterar(k: Int, sc: Seq[Seq[Char]]): Seq[Char] = {
@@ -33,7 +31,6 @@ package object ReconstCadenas {
     iterar(1, Seq(Seq()))
   }
 
-  // Lote B: Algoritmo Turbo
   def reconstruirCadenaTurbo(n: Int, o: Oraculo): Seq[Char] = {
 
     def duplicar(sc: Seq[Seq[Char]]): Seq[Seq[Char]] =

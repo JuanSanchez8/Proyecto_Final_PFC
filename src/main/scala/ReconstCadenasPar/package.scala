@@ -7,7 +7,6 @@ import scala.annotation.tailrec
 
 package object ReconstCadenasPar {
 
-  // Lote A: Algoritmo ingenuo paralelo
   def reconstruirCadenaIngenuoPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = {
     def generarSufijos(k: Int): LazyList[Seq[Char]] = {
       if (k == 0) LazyList(Seq())
@@ -34,7 +33,6 @@ package object ReconstCadenasPar {
     buscar(Seq()).getOrElse(Seq())
   }
 
-  // Lote A: Algoritmo mejorado paralelo
   def reconstruirCadenaMejoradoPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = {
     @annotation.tailrec
     def iterar(k: Int, sc: Seq[Seq[Char]]): Seq[Char] = {
@@ -56,7 +54,6 @@ package object ReconstCadenasPar {
     iterar(1, Seq(Seq()))
   }
 
-  // Lote B: Algoritmo Turbo paralelo
   def reconstruirCadenaTurboPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = {
 
     def duplicarPar(prefijos: Seq[Seq[Char]], sc: Seq[Seq[Char]]): Seq[Seq[Char]] =

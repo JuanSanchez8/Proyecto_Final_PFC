@@ -40,9 +40,10 @@ object CasosPrueba {
   def oraculo(s: Seq[Char]): Oraculo = crearOraculo(0)(s)
 }
 
-abstract class SuiteReconstruccion(nombre: String, f: (Int, Oraculo) => Seq[Char]) extends munit.FunSuite {
+abstract class SuiteReconstruccion(nombre: String, f: (Int, Oraculo) => Seq[Char], maxN: Int = Int.MaxValue)
+    extends munit.FunSuite {
 
-  CasosPrueba.casos.foreach { case (desc, s) =>
+  CasosPrueba.casos.filter(_._2.length <= maxN).foreach { case (desc, s) =>
     test(s"$nombre: $desc") {
       val o = CasosPrueba.oraculo(s)
       val r = f(s.length, o)
