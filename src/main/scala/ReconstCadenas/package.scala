@@ -60,8 +60,7 @@ package object ReconstCadenas {
     if (n <= 0) Seq.empty
     else iterar(1, alfabeto.map(c => Seq(c)).filter(o))
   }
-
-  // Implementar del Lote C
+  
 
   def reconstruirCadenaTurboMejorada(n: Int, o: Oraculo): Seq[Char] = {
 
@@ -96,6 +95,7 @@ package object ReconstCadenas {
     else iterar(1, alfabeto.map(c => Seq(c)).filter(o))
   }
 
+  
   def reconstruirCadenaTurboAcelerada(n: Int, o: Oraculo): Seq[Char] = {
 
     def filtrarConTrie(

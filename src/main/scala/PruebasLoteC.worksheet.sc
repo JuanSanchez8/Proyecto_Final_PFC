@@ -72,3 +72,22 @@ pruebaAc("gaatcc")
 pruebaAc("acgtacgtacgtacgt")
 
 reconstruirCadenaTurboAcelerada(s32.length, o32) == reconstruirCadenaTurboMejorada(s32.length, o32)
+
+def pruebaAcPar(s: String, umbral: Int): Boolean = {
+  val sec = s.toSeq
+  val o = crearOraculo(1)(sec)
+  reconstruirCadenaTurboAceleradaPar(umbral)(sec.length, o) == sec
+}
+
+pruebaAcPar("a", 4)
+pruebaAcPar("agga", 1)
+pruebaAcPar("gat", 4)
+pruebaAcPar("gaatcc", 2)
+pruebaAcPar("acgtacgtacgtacgt", 1)
+pruebaAcPar("acgtacgtacgtacgt", 4)
+pruebaAcPar("acgtacgtacgtacgt", 1000)
+
+reconstruirCadenaTurboAceleradaPar(4)(s32.length, o32) == reconstruirCadenaTurboAcelerada(s32.length, o32)
+
+tiempo(reconstruirCadenaTurboAcelerada(s32.length, o32))
+tiempo(reconstruirCadenaTurboAceleradaPar(4)(s32.length, o32))

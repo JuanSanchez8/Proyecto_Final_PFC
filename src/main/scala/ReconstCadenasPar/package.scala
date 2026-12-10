@@ -2,7 +2,7 @@
 import common._
 import scala.collection.parallel.CollectionConverters._
 import Oraculo._
-//import ArbolSufijos._
+import ArbolSufijos._
 import scala.annotation.tailrec
 
 package object ReconstCadenasPar {
@@ -95,9 +95,7 @@ package object ReconstCadenasPar {
     if (n <= 0) Seq.empty
     else iterar(1, alfabeto.map(c => Seq(c)).filter(o))
   }
-  
-  
-  // Implementar Lote C
+
 
   def reconstruirCadenaTurboMejoradaPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = {
 
@@ -156,6 +154,66 @@ package object ReconstCadenasPar {
     if (n <= 0) Seq.empty
     else iterar(1, alfabeto.map(c => Seq(c)).filter(o))
   }
-  
-  def reconstruirCadenaTurboAceleradaPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = ???
+
+
+  def reconstruirCadenaTurboAceleradaPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = {
+
+    def filtrarYConsultarPar(
+                              prefijos: Seq[Seq[Char]],
+                              sc: Seq[Seq[Char]],
+                              trie: Trie,
+                              k: Int
+                            ): Seq[Seq[Char]] = {
+
+      if (prefijos.length <= umbral || prefijos.length < 2) {
+        for {
+          a <- prefijos
+          b <- sc
+          w = a ++ b
+          if w.sliding(k).forall(ventana => pertenece(ventana, trie))
+          if o(w)
+        } yield w
+
+      } else {
+        val (izq, der) = prefijos.splitAt(prefijos.length / 2)
+
+        val (r1, r2) = parallel(
+          filtrarYConsultarPar(izq, sc, trie, k),
+          filtrarYConsultarPar(der, sc, trie, k)
+        )
+
+        r1 ++ r2
+      }
+    }
+
+    def finalPar(sc: Seq[Seq[Char]], k: Int): Seq[Char] = {
+      val solape = 2 * k - n
+
+      val candidatos = for {
+        a <- sc
+        b <- sc
+        if a.drop(k - solape) == b.take(solape)
+      } yield a ++ b.drop(solape)
+
+      val encontrado =
+        if (candidatos.length <= umbral) candidatos.find(o)
+        else candidatos.par.find(o)
+
+      encontrado.getOrElse(Seq.empty)
+    }
+
+    @tailrec
+    def iterar(k: Int, sck: Seq[Seq[Char]]): Seq[Char] =
+      if (sck.isEmpty) Seq.empty
+      else if (k == n) sck.head
+      else if (2 * k <= n) {
+        val trie = arbolDeSufijos(sck)
+        iterar(2 * k, filtrarYConsultarPar(sck, sck, trie, k))
+      }
+      else
+        finalPar(sck, k)
+
+    if (n <= 0) Seq.empty
+    else iterar(1, alfabeto.map(c => Seq(c)).filter(o))
+  }
 }
