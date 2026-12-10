@@ -23,3 +23,27 @@ prueba("acgtacgtacgtacgt")  // n = 16
 val s32 = "gaatccagatgaatccagatgaatccagatgg".toSeq   // n = 32
 val o32 = crearOraculo(1)(s32)
 reconstruirCadenaTurboMejorada(s32.length, o32) == reconstruirCadenaTurbo(s32.length, o32)
+
+import ReconstCadenasPar._
+
+def pruebaPar(s: String, umbral: Int): Boolean = {
+  val sec = s.toSeq
+  val o = crearOraculo(1)(sec)
+  reconstruirCadenaTurboMejoradaPar(umbral)(sec.length, o) == sec
+}
+
+pruebaPar("a", 4)
+pruebaPar("agga", 1)
+pruebaPar("gat", 4)
+pruebaPar("gaatcc", 2)
+pruebaPar("acgtacgtacgtacgt", 1)
+pruebaPar("acgtacgtacgtacgt", 4)
+pruebaPar("acgtacgtacgtacgt", 1000)
+
+reconstruirCadenaTurboMejoradaPar(4)(s32.length, o32) == reconstruirCadenaTurboMejorada(s32.length, o32)
+
+def tiempo[A](f: => A): Long = {
+  val t0 = System.nanoTime(); f; (System.nanoTime() - t0) / 1000000
+}
+tiempo(reconstruirCadenaTurboMejorada(s32.length, o32))
+tiempo(reconstruirCadenaTurboMejoradaPar(4)(s32.length, o32))
