@@ -47,3 +47,28 @@ def tiempo[A](f: => A): Long = {
 }
 tiempo(reconstruirCadenaTurboMejorada(s32.length, o32))
 tiempo(reconstruirCadenaTurboMejoradaPar(4)(s32.length, o32))
+
+import ArbolSufijos._
+
+val t = arbolDeSufijos(Seq("acac", "cact").map(_.toSeq))
+pertenece("ac".toSeq, t)      // true
+pertenece("cact".toSeq, t)    // true
+pertenece("t".toSeq, t)       // true
+pertenece("aa".toSeq, t)      // false
+
+
+def pruebaAc(s: String): Boolean = {
+  val sec = s.toSeq
+  val o = crearOraculo(1)(sec)
+  reconstruirCadenaTurboAcelerada(sec.length, o) == sec
+}
+
+pruebaAc("a")
+pruebaAc("ac")
+pruebaAc("gat")
+pruebaAc("agga")
+pruebaAc("aaaa")
+pruebaAc("gaatcc")
+pruebaAc("acgtacgtacgtacgt")
+
+reconstruirCadenaTurboAcelerada(s32.length, o32) == reconstruirCadenaTurboMejorada(s32.length, o32)
