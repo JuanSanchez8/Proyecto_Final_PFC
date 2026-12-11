@@ -30,7 +30,6 @@ src/main/scala/
 - Benchmark.scala                  Mediciones de tiempo con ScalaMeter (version secuencial
                                    vs paralela) para distintas longitudes y umbrales.
 - Pruebas.worksheet.sc             Hoja de trabajo con ejemplos generales de uso.
-- PruebasLoteA.worksheet.sc        Pruebas de Ingenuo y Mejorado y sus versiones paralelas.
 - PruebasLoteC.worksheet.sc        Pruebas de TurboMejorada y TurboAcelerada y sus
                                    versiones paralelas.
 
@@ -53,6 +52,8 @@ INSTRUCCIONES DE EJECUCION (desde la carpeta raiz del proyecto)
      sbt "testOnly ArbolSufijosTest"
 3. Ejecutar las mediciones de desempeno:
      sbt "runMain Benchmark"
+   Solo las mediciones de TurboMejorada y TurboAcelerada:
+     sbt "runMain Benchmark lote-c"
 4. Uso interactivo:
      sbt console
      scala> import Oraculo._, ReconstCadenas._, ReconstCadenasPar._
