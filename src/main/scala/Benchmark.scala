@@ -14,7 +14,7 @@ object Benchmark {
     Seq.fill(n)(alfabeto(rnd.nextInt(alfabeto.length)))
   }
 
-  // Configuracion de ScalaMeter para medir tiempos en milisegundos
+  // Configuracion de ScalaMeter
   def medirTiempo[T](bloque: => T): Double = {
     val tiempo = config(
       Key.exec.minWarmupRuns := 2,
@@ -26,99 +26,118 @@ object Benchmark {
     tiempo.value
   }
 
+  // Funcion general para comparar un algoritmo
+  // secuencial con su version paralela
+  def medirAlgoritmo(
+                      nombre: String,
+                      tamanos: Seq[Int],
+                      umbrales: Seq[Int],
+                      secuencial: (Int, Oraculo) => Seq[Char],
+                      paralela: (Int, Int, Oraculo) => Seq[Char]
+                    ): Unit = {
+
+    println(s"\nIniciando mediciones de $nombre...")
+
+    val datos = for {
+      n <- tamanos
+
+      sec = generarCadena(n)
+      oraculo = crearOraculo(1)(sec)
+
+      // Tiempo secuencial para cada longitud
+      tSec = medirTiempo(secuencial(n, oraculo))
+
+      u <- umbrales
+
+      // Tiempo paralelo para cada umbral
+      tPar = medirTiempo(paralela(u, n, oraculo))
+
+    } yield (
+      n,
+      u,
+      tSec,
+      tPar,
+      tSec / tPar
+    )
+
+    println(s"\n=== RESULTADOS: $nombre vs $nombre PAR ===")
+    println("n\tUmbral\tSec (ms)\tPar (ms)\tAceleracion")
+
+    datos.foreach {
+      case (n, u, tSec, tPar, acel) =>
+        println(
+          f"$n%d\t$u%d\t$tSec%.2f\t\t$tPar%.2f\t\t$acel%.2fx"
+        )
+    }
+  }
+
   def main(args: Array[String]): Unit = {
 
     val umbrales = Seq(1, 4, 16, 64)
 
-    // -------------------------------------------------------------------------
-    // 1. PRUEBAS PARA INGENUO vs INGENUO PAR
-    // -------------------------------------------------------------------------
-
     val tamanosIngenuo = Seq(2, 4, 6)
-
-    println("Iniciando mediciones del algoritmo Ingenuo...")
-
-    val datosIngenuo = for {
-      n <- tamanosIngenuo
-      sec = generarCadena(n)
-      oraculo = crearOraculo(1)(sec)
-
-      tSec = medirTiempo(reconstruirCadenaIngenuo(n, oraculo))
-
-      u <- umbrales
-
-      tPar = medirTiempo(reconstruirCadenaIngenuoPar(u)(n, oraculo))
-
-    } yield (n, u, tSec, tPar, tSec / tPar)
-
-    println("=== RESULTADOS: INGENUO vs INGENUO PAR ===")
-    println("n\tUmbral\tSec (ms)\tPar (ms)\tAceleracion")
-
-    datosIngenuo.foreach {
-      case (n, u, tSec, tPar, acel) =>
-        println(f"$n%d\t$u%d\t$tSec%.2f\t\t$tPar%.2f\t\t$acel%.2fx")
-    }
-
-    // -------------------------------------------------------------------------
-    // 2. PRUEBAS PARA MEJORADO Y TURBO
-    // -------------------------------------------------------------------------
 
     val tamanosPotencia2 = Seq(4, 8, 16, 32, 64)
 
-    println("\nIniciando mediciones de Mejorado y Turbo...")
+    // Sin argumentos se ejecuta el benchmark completo.
+    // Con el argumento lote-c solo se mide el Lote C.
+    val soloLoteC = args.contains("lote-c")
 
-    val datosGenerales = for {
-      n <- tamanosPotencia2
-      sec = generarCadena(n)
-      oraculo = crearOraculo(1)(sec)
+    // ==================================================
+    // LOTES A Y B
+    // ==================================================
 
-      // Tiempos secuenciales
-      tMejSec = medirTiempo(reconstruirCadenaMejorado(n, oraculo))
-      tTurSec = medirTiempo(reconstruirCadenaTurbo(n, oraculo))
+    if (!soloLoteC) {
 
-      // Lote C: pendiente de integrar
-      // tTurMSec = medirTiempo(reconstruirCadenaTurboMejorada(n, oraculo))
-      // tTurASec = medirTiempo(reconstruirCadenaTurboAcelerada(n, oraculo))
+      // 1. INGENUO
+      medirAlgoritmo(
+        "INGENUO",
+        tamanosIngenuo,
+        umbrales,
+        (n, o) => reconstruirCadenaIngenuo(n, o),
+        (u, n, o) => reconstruirCadenaIngenuoPar(u)(n, o)
+      )
 
-      u <- umbrales
+      // 2. MEJORADO
+      medirAlgoritmo(
+        "MEJORADO",
+        tamanosPotencia2,
+        umbrales,
+        (n, o) => reconstruirCadenaMejorado(n, o),
+        (u, n, o) => reconstruirCadenaMejoradoPar(u)(n, o)
+      )
 
-      // Tiempos paralelos para cada umbral
-      tMejPar = medirTiempo(reconstruirCadenaMejoradoPar(u)(n, oraculo))
-      tTurPar = medirTiempo(reconstruirCadenaTurboPar(u)(n, oraculo))
+      // 3. TURBO
+      medirAlgoritmo(
+        "TURBO",
+        tamanosPotencia2,
+        umbrales,
+        (n, o) => reconstruirCadenaTurbo(n, o),
+        (u, n, o) => reconstruirCadenaTurboPar(u)(n, o)
+      )
+    }
 
-      // Lote C: pendiente de integrar
-      // tTurMPar = medirTiempo(reconstruirCadenaTurboMejoradaPar(u)(n, oraculo))
-      // tTurAPar = medirTiempo(reconstruirCadenaTurboAceleradaPar(u)(n, oraculo))
+    // ==================================================
+    // LOTE C
+    // ==================================================
 
-    } yield (
-      n, u,
-      (tMejSec, tMejPar),
-      (tTurSec, tTurPar)
+    // 4. TURBO MEJORADA
+    medirAlgoritmo(
+      "TURBO MEJORADA",
+      tamanosPotencia2,
+      umbrales,
+      (n, o) => reconstruirCadenaTurboMejorada(n, o),
+      (u, n, o) => reconstruirCadenaTurboMejoradaPar(u)(n, o)
     )
 
-    // -------------------------------------------------------------------------
-    // 3. RESULTADOS DEL ALGORITMO MEJORADO
-    // -------------------------------------------------------------------------
-
-    println("\n=== RESULTADOS: MEJORADO vs MEJORADO PAR ===")
-    println("n\tUmbral\tSec (ms)\tPar (ms)\tAceleracion")
-
-    datosGenerales.foreach {
-      case (n, u, (mS, mP), _) =>
-        println(f"$n%d\t$u%d\t$mS%.2f\t\t$mP%.2f\t\t${mS / mP}%.2fx")
-    }
-
-    // -------------------------------------------------------------------------
-    // 4. RESULTADOS DEL ALGORITMO TURBO
-    // -------------------------------------------------------------------------
-
-    println("\n=== RESULTADOS: TURBO vs TURBO PAR ===")
-    println("n\tUmbral\tSec (ms)\tPar (ms)\tAceleracion")
-
-    datosGenerales.foreach {
-      case (n, u, _, (tS, tP)) =>
-        println(f"$n%d\t$u%d\t$tS%.2f\t\t$tP%.2f\t\t${tS / tP}%.2fx")
-    }
+    // 5. TURBO ACELERADA
+    medirAlgoritmo(
+      "TURBO ACELERADA",
+      tamanosPotencia2,
+      umbrales,
+      (n, o) => reconstruirCadenaTurboAcelerada(n, o),
+      (u, n, o) => reconstruirCadenaTurboAceleradaPar(u)(n, o)
+    )
 
     println("\n=== MEDICIONES FINALIZADAS ===")
   }
